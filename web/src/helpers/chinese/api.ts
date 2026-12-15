@@ -344,6 +344,14 @@ export const api = {
       { remediationId, key },
     ).then((d) => d.openRelatedItem.study),
 
+  skipRemediation: (remediationId: string) =>
+    gql<{ skipRemediation: { study: StudyState } }>(
+      `mutation($remediationId: ID!) {
+        skipRemediation(remediationId: $remediationId) { study { ${STUDY_FIELDS} } }
+      }`,
+      { remediationId },
+    ).then((d) => d.skipRemediation.study),
+
   submitPinyin: (remediationId: string, answer: string) =>
     gql<{
       submitPinyin: { correct: boolean; expected: string; study: StudyState }

@@ -305,6 +305,37 @@ const STEP_COMPONENTS = {
 }
 
 /**
+ * Skip the remaining tasks. Takes two taps, so a stray one can't throw away
+ * the work: the first arms it for a few seconds.
+ */
+function SkipButton() {
+  const t = useT()
+  const skip = useStudyStore((s) => s.skipRemediation)
+  const busy = useStudyStore((s) => s.busy)
+  const [armed, setArmed] = useState(false)
+
+  useEffect(() => {
+    if (!armed) return
+    const id = setTimeout(() => setArmed(false), 3000)
+    return () => clearTimeout(id)
+  }, [armed])
+
+  return (
+    <Btn
+      variant="text"
+      disabled={busy}
+      className={cn(
+        'shrink-0 !px-1',
+        armed ? '!text-red-300' : '!text-zinc-400',
+      )}
+      onClick={() => (armed ? skip() : setArmed(true))}
+    >
+      {armed ? t('skipConfirm') : t('skip')}
+    </Btn>
+  )
+}
+
+/**
  * The tasks for a missed card. A finished task stays on screen (to look at
  * the result or keep exploring) until Next; after the last one, Next moves on
  * to the next card.
@@ -328,8 +359,11 @@ export function RemediationPanel({
   return (
     <div className="flex flex-col gap-5">
       <div className="border-l-4 border-red-500 pl-4">
-        <div className="font-['HelveticaNeueBold'] text-xl">
-          {t('missed', { hanzi: card.hanzi })}
+        <div className="flex items-start gap-3">
+          <div className="flex-1 font-['HelveticaNeueBold'] text-xl">
+            {t('missed', { hanzi: card.hanzi })}
+          </div>
+          {!allDone && <SkipButton />}
         </div>
         <ol className="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-sm">
           {remediation.steps.map((s) => (

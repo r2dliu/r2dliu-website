@@ -56,6 +56,8 @@ const STRINGS = {
     '全部完成——可以继续探索，然后点“下一个”',
   ],
   next: ['Next', '下一个'],
+  skip: ['Skip', '跳过'],
+  skipConfirm: ['Tap again to skip', '再点一次跳过'],
   DRAW_STROKES: ['Draw the character', '书写汉字'],
   EXPLORE_RELATED: ['Explore related vocab', '探索相关词汇'],
   TYPE_PINYIN: ['Type the pinyin', '输入拼音'],

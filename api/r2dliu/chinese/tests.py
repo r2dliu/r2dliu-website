@@ -290,6 +290,26 @@ class StudyFlowTests(TestCase):
         # Next card is a new one; the failed card waits for its learning step
         self.assertEqual(result["study"]["card"]["hanzi"], "你们")
 
+    def test_skip_failure_tasks(self):
+        deck_id = self.create_deck("WORD", [{"type": "TYPE_PINYIN"}])
+        card = self.study(deck_id)["card"]
+        data, _ = self.answer(card["id"], "AGAIN")
+        rem = data["answerCard"]["study"]["remediation"]
+        skip = """mutation($r: ID!) { skipRemediation(remediationId: $r) {
+            study { remediation { id } card { hanzi state } } } }"""
+        data, errors = self.gql(skip, r=rem["id"])
+        self.assertIsNone(errors)
+        self.assertIsNone(data["skipRemediation"]["study"]["remediation"])
+        # The skipped card stays failed (in learning), and studying continues
+        self.assertEqual(
+            Remediation.objects.get(pk=rem["id"]).status, Remediation.Status.COMPLETED
+        )
+        self.assertEqual(Card.objects.get(pk=card["id"]).state, "LEARNING")
+        self.assertEqual(data["skipRemediation"]["study"]["card"]["hanzi"], "你们")
+        # Skipping again is harmless
+        _, errors = self.gql(skip, r=rem["id"])
+        self.assertIsNone(errors)
+
     def test_no_failure_steps_means_plain_anki(self):
         deck_id = self.create_deck("CHARACTER", [])
         card = self.study(deck_id)["card"]

@@ -325,6 +325,18 @@ def _count_drawing(remediation, progress, hanzi: str, counted: bool) -> None:
 
 
 @transaction.atomic
+def skip(remediation_id) -> Remediation:
+    """Give up on the remaining tasks: the card stays failed and is scheduled
+    as usual, but the learner can move on now."""
+    remediation = _locked(remediation_id)
+    if remediation.status == Remediation.Status.ACTIVE:
+        remediation.status = Remediation.Status.COMPLETED
+        remediation.completed_at = timezone.now()
+        remediation.save()
+    return remediation
+
+
+@transaction.atomic
 def open_related(remediation_id, key: str) -> Remediation:
     remediation = _locked(remediation_id)
     _step, progress = _current(remediation, EXPLORE_RELATED)

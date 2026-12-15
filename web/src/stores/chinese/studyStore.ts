@@ -70,6 +70,8 @@ interface ChineseStudyState {
   setLanguage: (language: Language) => void
   /** Move on from a finished remediation */
   advance: () => void
+  /** Skip a failed card's remaining tasks and go straight to the next card */
+  skipRemediation: () => Promise<void>
   loadDecks: () => Promise<void>
   selectDeck: (deckId: string | null) => Promise<void>
   createDeck: (input: DeckInput) => Promise<void>
@@ -105,6 +107,16 @@ export const useStudyStore = create<ChineseStudyState>()(
         // Not saved; still applies for this visit
       }
       set({ language })
+    },
+
+    skipRemediation: async () => {
+      const remediation = get().study?.remediation
+      if (!remediation) return
+      const next = await get().run(() => api.skipRemediation(remediation.id))
+      if (!next) return
+      // Skipping is the learner moving on: no "Next" gate
+      set({ pendingNext: null, study: null })
+      get().setStudy(next)
     },
 
     advance: () => {
