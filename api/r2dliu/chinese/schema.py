@@ -769,6 +769,19 @@ class SubmitFreeDrawing(graphene.Mutation):
         )
 
 
+class SkipRemediation(graphene.Mutation):
+    """Skip a failed card's remaining tasks and move on."""
+
+    class Arguments:
+        remediation_id = graphene.ID(required=True)
+
+    study = graphene.Field(StudyStateType, required=True)
+
+    def mutate(root, info, remediation_id):
+        rem = _remediation_call(remediation.skip, remediation_id)
+        return SkipRemediation(study=study.get_state(rem.card.deck))
+
+
 class OpenRelatedItem(graphene.Mutation):
     class Arguments:
         remediation_id = graphene.ID(required=True)
@@ -815,4 +828,5 @@ class Mutation(graphene.ObjectType):
     complete_stroke_quiz = CompleteStrokeQuiz.Field()
     submit_free_drawing = SubmitFreeDrawing.Field()
     open_related_item = OpenRelatedItem.Field()
+    skip_remediation = SkipRemediation.Field()
     submit_pinyin = SubmitPinyin.Field()
